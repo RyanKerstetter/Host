@@ -1,0 +1,14 @@
+[Unit]
+Description=Game host dashboard
+After=network.target
+
+[Service]
+DynamicUser=yes
+ExecStart=/usr/bin/node /opt/gamehost/src/dashboard.js
+Restart=always
+RestartSec=3
+MemoryMax=150M
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

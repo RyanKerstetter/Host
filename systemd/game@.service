@@ -1,0 +1,29 @@
+[Unit]
+Description=Game: %i
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/srv/games/%i/current
+StartLimitIntervalSec=0
+
+[Service]
+User=game-%i
+Group=game-%i
+WorkingDirectory=/srv/games/%i/current
+EnvironmentFile=/var/lib/gamehost/env/%i.env
+# Optional passwords and API keys for this game
+EnvironmentFile=-/etc/gamehost/secrets/%i.env
+ExecStart=/usr/bin/node --run start
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+MemoryMax=400M
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/games/%i/data /srv/games/%i/home
+
+[Install]
+WantedBy=multi-user.target

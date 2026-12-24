@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+
+cli=(/usr/bin/node /opt/gamehost/src/cli.js "$@")
+
+case "${1:-help}" in
+  help | --help) exec "${cli[@]}" ;;
+esac
+
+if [[ $EUID -ne 0 ]]; then
+  echo "Run this with sudo: sudo gamehost $*" >&2
+  exit 1
+fi
+
+case "$1" in
+  # These change things, so only one may run at a time. Others wait their turn.
+  add | deploy | remove | poll) exec flock -o /run/gamehost.lock "${cli[@]}" ;;
+  *) exec "${cli[@]}" ;;
+esac

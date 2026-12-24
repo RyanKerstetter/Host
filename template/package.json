@@ -1,0 +1,24 @@
+{
+  "name": "my-game",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "esbuild src/client.js --bundle --minify --format=esm --outfile=public/client.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@geckos.io/client": "^3.1.0",
+    "@geckos.io/server": "^3.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "allowScripts": {
+    "node-datachannel@0.32.1": true,
+    "esbuild@0.28.2": true
+  }
+}
