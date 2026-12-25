@@ -3,7 +3,7 @@
 Hosts many browser games on one small server. Each game gets its own address, such as `https://moba.example.com`, and updates itself when its `main` branch changes.
 
 - [Set up the server](docs/setup.md)
-- [Make a game for it](docs/for-friends.md) (send this to your friends)
+- [How to add a game](docs/how-to-add.md) (send this to anyone making a game, or their AI agent)
 - [Starter game](template/)
 
 ## Commands
