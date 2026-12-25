@@ -17,6 +17,7 @@ export function describe(game, state, healthy) {
   };
   return {
     name: game.name, url: game.url, repo: game.repo, status, healthy, commit,
+    slot: game.webPort - 20000, // Unique to each game, so the page can give each its own color.
     phaseSince: state.phase === 'idle' ? null : state.phaseSince,
     deployedAt: state.live?.deployedAt ?? null,
     failure: state.failure,

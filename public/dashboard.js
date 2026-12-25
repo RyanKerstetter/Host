@@ -29,6 +29,7 @@ function element(tag, className, ...children) {
 function link(href, text, className) {
   const node = element('a', className, text);
   node.href = href;
+  node.title = text; // Long text is cut off on the page.
   return node;
 }
 
@@ -48,10 +49,9 @@ function timestamp(date) {
   return node;
 }
 
-function signColor(name) {
-  let hash = 0;
-  for (const letter of name) hash = (hash * 31 + letter.charCodeAt(0)) >>> 0;
-  return `sign-${hash % 6}`;
+// Stepping by the golden angle never repeats a hue and keeps neighboring slots far apart.
+function signHue(slot) {
+  return (slot * 137.508) % 360;
 }
 
 function note(game) {
@@ -97,12 +97,13 @@ function render(game) {
   if (game.githubUnreachable) details.append(element('p', 'note', 'Could not check GitHub for updates.'));
 
   const facts = element('dl', '');
-  const fact = (term, ...value) => facts.append(element('dt', '', term), element('dd', '', ...value));
+  const fact = (term, ...value) => facts.append(
+    element('div', '', element('dt', '', term), element('dd', '', ...value)));
   if (PHASES.includes(game.status)) fact('Started', timestamp(game.phaseSince));
   fact('Health', game.healthy ? 'Healthy' : 'Not responding');
   facts.append(
-    element('dt', '', 'Memory'), element('dd', 'memory'),
-    element('dt', '', 'CPU'), element('dd', 'cpu'),
+    element('div', '', element('dt', '', 'Memory'), element('dd', 'memory')),
+    element('div', '', element('dt', '', 'CPU'), element('dd', 'cpu')),
   );
   if (game.commit) {
     fact('Last commit', timestamp(game.commit.committedAt));
@@ -112,7 +113,8 @@ function render(game) {
   fact('Code', link(game.repo, game.repo.replace('https://github.com/', '')));
   details.append(facts);
 
-  const marquee = link(game.url, game.name, `marquee ${game.healthy ? signColor(game.name) : 'unlit'}`);
+  const marquee = link(game.url, game.name, `marquee${game.healthy ? '' : ' unlit'}`);
+  marquee.style.setProperty('--hue', signHue(game.slot));
   return element('li', `game ${tone}`, marquee, details);
 }
 

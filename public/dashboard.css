@@ -26,11 +26,11 @@ main {
 h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
 #connection { min-height: 1.5rem; margin: 0 0 1rem; color: var(--bad); }
 
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 
 .game {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: 13rem minmax(0, 1fr);
   background: var(--paper);
 }
 
@@ -38,25 +38,18 @@ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 .marquee {
   display: flex;
   align-items: center;
-  min-height: 9rem;
-  padding: 1.25rem 1.5rem;
-  background: var(--sign);
+  padding: 0.6rem 1rem;
+  background: oklch(0.5 0.14 var(--hue));
   color: #fff;
-  font: 400 clamp(1.6rem, 4.2vw, 2.6rem)/1.05 Bungee, Impact, sans-serif;
+  font: 400 1.25rem/1.1 Bungee, Impact, sans-serif;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 .marquee:hover { text-decoration: underline; text-decoration-thickness: 0.08em; }
-.sign-0 { --sign: #c23b22; }
-.sign-1 { --sign: #1f5fbf; }
-.sign-2 { --sign: #7a3b8f; }
-.sign-3 { --sign: #0f7470; }
-.sign-4 { --sign: #a8501a; }
-.sign-5 { --sign: #b02a63; }
-.unlit { background: #6a748c; }
+.marquee.unlit { background: #6a748c; }
 
-.details { padding: 1.25rem 1.5rem; }
-.status { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.details { padding: 0.6rem 1rem; }
+.status { margin: 0; font-size: 1.05rem; font-weight: 600; }
 .good .status { color: var(--good); }
 .busy .status { color: var(--busy); }
 .bad .status { color: var(--bad); }
@@ -68,9 +61,11 @@ ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 .steps .now { background: var(--busy); animation: pulse 1.4s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: 0.35; } }
 
-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.15rem 1rem; margin: 0.9rem 0 0; }
-dt { color: var(--muted); }
-dd { margin: 0; overflow-wrap: anywhere; }
+dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0 1.25rem; margin: 0.2rem 0 0; font-size: 0.9rem; }
+dl div { display: flex; gap: 0.5rem; }
+dt { flex: none; color: var(--muted); }
+dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+dd a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .memory, .cpu { font-variant-numeric: tabular-nums; }
 
 a { color: inherit; }
@@ -78,7 +73,6 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 @media (max-width: 40rem) {
   .game { grid-template-columns: minmax(0, 1fr); }
-  .marquee { min-height: 6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .steps .now { animation: none; }

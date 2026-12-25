@@ -28,10 +28,11 @@ test('serves the page and the game list, and nothing else', async (t) => {
   const get = (path, options) => fetch(`http://127.0.0.1:${server.address().port}${path}`, { redirect: 'manual', ...options });
 
   const page = await (await get('/')).text();
-  assert.match(page, /Game server/);
+  assert.match(page, /Dashboard/);
   for (const [, path] of page.matchAll(/(?:href|src)="(\/[^"]+)"/g)) assert.equal((await get(path)).status, 200, path);
   const { games } = await (await get('/api/games')).json();
   assert.equal(games[0].status, 'running');
+  assert.equal(games[0].slot, 1);
   assert.deepEqual(games[0].usage, usage);
   assert.equal(games[0].commit.committedAt, live.committedAt);
   assert.equal((await get('/../src/cli.js')).status, 404);
