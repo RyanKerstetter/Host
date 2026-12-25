@@ -64,6 +64,23 @@ function note(game) {
   return '';
 }
 
+function memoryText({ usage }) {
+  return usage ? `${Math.round(usage.memoryBytes / 1024 ** 2)} MB` : 'Not available';
+}
+
+function cpuText({ usage }) {
+  if (!usage) return 'Not available';
+  return usage.cpuPercent === null ? 'Measuring…' : `${usage.cpuPercent}% of one core`;
+}
+
+// Usage changes constantly, so it is updated in place instead of redrawing the list.
+function showUsage(games) {
+  games.forEach((game, i) => {
+    list.children[i].querySelector('.memory').textContent = memoryText(game);
+    list.children[i].querySelector('.cpu').textContent = cpuText(game);
+  });
+}
+
 function render(game) {
   const [tone, label] = STATUS[game.status];
   const details = element('div', 'details', element('p', 'status', label));
@@ -83,6 +100,10 @@ function render(game) {
   const fact = (term, ...value) => facts.append(element('dt', '', term), element('dd', '', ...value));
   if (PHASES.includes(game.status)) fact('Started', timestamp(game.phaseSince));
   fact('Health', game.healthy ? 'Healthy' : 'Not responding');
+  facts.append(
+    element('dt', '', 'Memory'), element('dd', 'memory'),
+    element('dt', '', 'CPU'), element('dd', 'cpu'),
+  );
   if (game.commit) {
     fact('Last commit', timestamp(game.commit.committedAt));
     fact('Change', link(`${game.repo}/commit/${game.commit.sha}`, game.commit.message || game.commit.sha.slice(0, 7)));
@@ -105,13 +126,14 @@ async function refresh() {
     connection.textContent = '';
 
     // Redraw only on a change (or a new minute, for ages) so keyboard focus isn't lost.
-    const version = JSON.stringify(games) + Math.floor(Date.now() / 60000);
+    const version = JSON.stringify(games.map((game) => ({ ...game, usage: null }))) + Math.floor(Date.now() / 60000);
     if (version !== shown) {
       const focused = document.activeElement?.href;
       list.replaceChildren(...games.map(render));
       if (focused) [...list.querySelectorAll('a')].find((a) => a.href === focused)?.focus();
       shown = version;
     }
+    showUsage(games);
     const up = games.filter((game) => game.healthy).length;
     summary.textContent = games.length
       ? `${up} of ${games.length} ${games.length === 1 ? 'game' : 'games'} up`

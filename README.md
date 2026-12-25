@@ -20,7 +20,7 @@ Run these on the server:
 | `sudo gamehost remove moba` | Stop hosting it, but keep its saves |
 | `sudo gamehost remove moba --purge` | Stop hosting it and delete its saves |
 
-The dashboard is at `https://dashboard.<your domain>`. Anyone can view it, and it shows commit titles, including those from private repos.
+The dashboard is at `https://dashboard.<your domain>`. Anyone can view it. It shows each game's memory and CPU use, and commit titles, including those from private repos.
 
 ## Where things are on the server
 

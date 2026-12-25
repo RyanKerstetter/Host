@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import { createStore } from './store.js';
 import { isHealthy } from './system.js';
+import { createUsageMeter } from './usage.js';
 
 // Turns stored state plus a live health check into what the page shows.
 export function describe(game, state, healthy) {
@@ -25,7 +26,7 @@ export function describe(game, state, healthy) {
 
 const asset = (name, type) => [fs.readFileSync(new URL(`../public/${name}`, import.meta.url)), type];
 
-export function createDashboard({ store, checkHealth = isHealthy, cacheMs = 3000 }) {
+export function createDashboard({ store, checkHealth = isHealthy, measure = createUsageMeter(), cacheMs = 3000 }) {
   const assets = {
     '/': asset('index.html', 'text/html; charset=utf-8'),
     '/dashboard.css': asset('dashboard.css', 'text/css; charset=utf-8'),
@@ -38,8 +39,10 @@ export function createDashboard({ store, checkHealth = isHealthy, cacheMs = 3000
   function snapshot() {
     if (!cached || Date.now() > expires) {
       expires = Date.now() + cacheMs;
-      cached = Promise.all(store.games().map(async (game) =>
-        describe(game, store.state(game.name), await checkHealth(game.webPort))));
+      cached = Promise.all(store.games().map(async (game) => {
+        const [healthy, usage] = await Promise.all([checkHealth(game.webPort), measure(game.name)]);
+        return { ...describe(game, store.state(game.name), healthy), usage };
+      }));
     }
     return cached;
   }
